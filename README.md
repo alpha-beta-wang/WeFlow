@@ -41,6 +41,7 @@ WeFlow（WeFlow-Lite）是一款全本地微信聊天记录浏览、导出与年
 
 - 若界面提示“连接服务启动超时”（`LITE_RUNTIME_STARTUP_TIMEOUT`，错误码 `824095720099140`），说明运行时组件仍在准备中。默认最多等待 10 分钟，也可用环境变量 `ALPHA_LITE_STARTUP_BUDGET_MS` 调整（允许范围 `60000`–`1800000` 毫秒）。
 - 若机器上装有 Windhawk 一类全局 DLL 注入工具，请先在它的“进程排除列表”中加入 `WeFlow-Lite.exe` 和 `weflow-lite-runtime-release.exe` 并重启该工具。被注入的 `windhawk.dll` 会被运行时自检视为未允许的模块；旧版会直接报 `ARCANA-N6-0007: AVM_TAMPER_UNEXPECTED_DLL`，新版可能表现为启动阶段长时间无进展直至超时。
+- 若等待时间已经超过预算、且 `ALPHA_LITE_STARTUP_DETAIL=1` 的日志停在 `startup_detail_runtime_catalog` 之后（例如 `runtime_parent` 长时间无进展或失败），说明卡点在私有运行时组件内部；请连同诊断日志向项目反馈。
 
 ## 本地开发
 
