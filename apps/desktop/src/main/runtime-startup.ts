@@ -6,6 +6,26 @@ import { diagnosticNumber, registeredDiagnosticCode } from '../shared/diagnostic
 
 export const LITE_NATIVE_LAUNCHER = process.platform === 'win32' ? 'weflow-lite-launch.exe' : 'weflow-lite-launch'
 export const LITE_RUNTIME_STARTUP_TIMEOUT = 'LITE_RUNTIME_STARTUP_TIMEOUT'
+/**
+ * Native runtime preparation (component release, hash checks and the
+ * protected start) can legitimately occupy the only release binary for
+ * minutes. The former 240 s cap cut that work off mid-stage on slower
+ * Windows machines. Keep a bounded watchdog, but leave enough room for a
+ * cold start and allow an explicit, bounded override.
+ */
+export const LITE_STARTUP_BUDGET_MS = 600_000
+export const LITE_STARTUP_BUDGET_ENV = 'ALPHA_LITE_STARTUP_BUDGET_MS'
+const LITE_STARTUP_BUDGET_MIN_MS = 60_000
+const LITE_STARTUP_BUDGET_MAX_MS = 1_800_000
+
+export function liteStartupBudgetMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env[LITE_STARTUP_BUDGET_ENV]?.trim()
+  if (!raw || !/^\d+$/.test(raw)) return LITE_STARTUP_BUDGET_MS
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value) ||
+      value < LITE_STARTUP_BUDGET_MIN_MS || value > LITE_STARTUP_BUDGET_MAX_MS) return LITE_STARTUP_BUDGET_MS
+  return value
+}
 
 const runtimeFailureIds = new Set([
   '557119380130437', '167901501881615', '909881588869998', '238445268715653', '629516520032776',

@@ -37,6 +37,11 @@ WeFlow（WeFlow-Lite）是一款全本地微信聊天记录浏览、导出与年
 3. 首次使用时，保持电脑版微信处于登录状态，按界面引导连接账号并完成图片密钥获取。
 4. 后续更新直接前往 [GitHub Releases](https://github.com/hicccc77/WeFlow/releases) 获取新版本覆盖安装或解压替换即可。
 
+### Windows 启动超时排查
+
+- 若界面提示“连接服务启动超时”（`LITE_RUNTIME_STARTUP_TIMEOUT`，错误码 `824095720099140`），说明运行时组件仍在准备中。默认最多等待 10 分钟，也可用环境变量 `ALPHA_LITE_STARTUP_BUDGET_MS` 调整（允许范围 `60000`–`1800000` 毫秒）。
+- 若机器上装有 Windhawk 一类全局 DLL 注入工具，请先在它的“进程排除列表”中加入 `WeFlow-Lite.exe` 和 `weflow-lite-runtime-release.exe` 并重启该工具。被注入的 `windhawk.dll` 会被运行时自检视为未允许的模块；旧版会直接报 `ARCANA-N6-0007: AVM_TAMPER_UNEXPECTED_DLL`，新版可能表现为启动阶段长时间无进展直至超时。
+
 ## 本地开发
 
 环境要求：Node.js 24、仓库固定的 `pnpm` 版本，以及安装了 `grpcio-tools` 的 Python。
